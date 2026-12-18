@@ -14,6 +14,7 @@ const G = require('./kit_gauges.js');
 const UI = require('./app_engine_ui.js');
 const { XDriveControl } = require('./app_engine_xdrive.js');
 const { modeName, groupOf, GROUPS } = require('./app_engine_auto.js');
+const { CancelHold } = require('./app_engine_cancel_hold.js');
 
 mgu.run({
     async start(ctx) {
@@ -27,6 +28,8 @@ mgu.run({
         // 2WD (experimental): reads on its page only; the one write needs 2WD on in Settings, the live version and two presses
         const link = { get available() { return !!(st && st.diag && st.diag.available); }, get diag() { return st && st.diag; } };
         const xdrive = engine ? new XDriveControl({ settings, log: ctx.log, spec: ctx.spec, armed: () => !!st.armed }, { data: () => engine.carData() }) : null;
+        // the cruise Cancel key held 4 s: 2WD off / back on, its own setting, only with 2WD on (same gate as the page's buttons)
+        const hold = engine ? new CancelHold(ctx, { fire: () => xdrive.triggerToggle().then(repaint), armed: () => xdrive.enabled, link }) : null;
         let linkWas = false;
         const repaint = () => render().catch((e) => ctx.log.error('repaint', e));
 
@@ -90,6 +93,7 @@ mgu.run({
                 const r = xdrive.tick();             // DBE1 read now and then, only on this page
                 if (r) r.then(repaint, (e) => ctx.log.error('xdrive', e));
                 v.xdrive = xdrive.view();
+                v.xdrive.wheel = hold.view();
             }
             const tg = target(v);
             angle += (tg - angle) * 0.25;
@@ -104,6 +108,8 @@ mgu.run({
             settings.onChange((key) => Promise.resolve(key === 'xdrive' ? xdrive.refresh() : null)
                 .then(() => auto.settingsChanged(key)).then(repaint).catch((e) => ctx.log.error('settings', e)));
             xdrive.start(link).catch((e) => ctx.log.error('xdrive start', e));
+            // the BDC is read for the Cancel key only now: the page is up and the units identified (one diagnostic link)
+            setTimeout(() => hold.start(), 3000);
         }
         ctx.onTab((i) => { const l = pages(); if (l[i]) page = l[i]; return render(); });
         ctx.loop('MAIN', 20, render);

@@ -1,7 +1,7 @@
 {
   "id": "overboost_engine",
   "title": "Engine Config",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "screens": [
     {
       "name": "MAIN",
@@ -117,6 +117,26 @@
         [
           "on",
           "On (non-M car)"
+        ]
+      ]
+    },
+    {
+      "key": "xdriveWheel",
+      "label": "2WD: Cancel hold 4 s",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off \u00b7 the steering wheel is not read"
+        ],
+        [
+          "learn",
+          "Learn \u00b7 hold Cancel 3 s, release"
+        ],
+        [
+          "on",
+          "On \u00b7 hold Cancel 4 s: 2WD off / on"
         ]
       ]
     },
