@@ -15,6 +15,7 @@
   "src/app_dtc_scanner_known_texts.js",
   "src/app_dtc_scanner_main.js",
   "src/app_engine_auto.js",
+  "src/app_engine_cancel_hold.js",
   "src/app_engine_flap.js",
   "src/app_engine_main.js",
   "src/app_engine_ui.js",
