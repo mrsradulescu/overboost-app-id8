@@ -62,6 +62,8 @@ class CancelHold {
         this.settings = ctx.settings;
         this.fire = opts.fire;
         this.armed = opts.armed || (() => true);
+        this.actionLabelFn = typeof opts.actionLabel === 'function' ? opts.actionLabel : () => (opts.actionLabel || 'xDrive off / on');
+        this.targetFn = opts.target || (() => null);
         this.link = opts.link;
         this.now = opts.now || (() => Date.now());
         this.timer = null;
@@ -172,7 +174,7 @@ class CancelHold {
             this.log.info('wheel: learned Cancel = ' + formatSignature(back) + (latched.length ? ' (latched, left out: ' + formatSignature(latched) + ')' : ''));
             this.settings.set(SIGNATURE, didHex(this.did) + ':' + formatSignature(back));
             this.settings.set(SETTING, 'on');                     // resets learn / idle through onChange
-            this.note = 'Cancel learned · hold Cancel 4 s: xDrive off / on';
+            this.note = 'Cancel learned · hold Cancel 4 s: ' + this.actionLabelFn();
         } else if (now - L.heldAt >= LEARN_RELEASE_MS) {
             this.log.warn('wheel: learn failed - ' + L.key + ' did not go back after release (a latch, not the button)');
             this.learn = null;
@@ -189,7 +191,7 @@ class CancelHold {
         if (now - this.downAt >= HOLD_MS) {
             this.firedFor = this.downAt;
             this.blockedUntil = now + REARM_MS;
-            this.log.info('wheel: Cancel held ' + (now - this.downAt) + ' ms -> xDrive off / on');
+            this.log.info('wheel: Cancel held ' + (now - this.downAt) + ' ms -> ' + this.actionLabelFn());
             Promise.resolve().then(() => this.fire()).catch((e) => this.log.error('wheel fire', e));
         }
     }
@@ -204,8 +206,8 @@ class CancelHold {
         else if (this.supported === null) text = 'Looking for the steering-wheel buttons in the BDC...';
         else if (!sig) text = 'Cancel not learned yet · Settings > 2WD: Cancel hold 4 s > Learn';
         else if (this.downAt) text = 'Cancel held ' + Math.min(HOLD_MS / 1000, Math.floor((this.now() - this.downAt) / 1000)) + ' / ' + (HOLD_MS / 1000) + ' s';
-        else text = this.note || 'Hold Cancel 4 s: xDrive off / back on';
-        return { mode: this.mode, learned: !!sig, text, bdc: this.bdcIndex, did: didHex(this.did), raw: this.bytes ? hexOf(this.bytes) : null };
+        else text = this.note || 'Hold Cancel 4 s: ' + this.actionLabelFn();
+        return { mode: this.mode, target: this.targetFn(), learned: !!sig, text, bdc: this.bdcIndex, did: didHex(this.did), raw: this.bytes ? hexOf(this.bytes) : null };
     }
 }
 

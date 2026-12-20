@@ -1,7 +1,7 @@
 {
   "id": "overboost_engine",
   "title": "Engine Config",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "screens": [
     {
       "name": "MAIN",
@@ -122,7 +122,7 @@
     },
     {
       "key": "xdriveWheel",
-      "label": "2WD: Cancel hold 4 s",
+      "label": "Cancel hold 4 s",
       "type": "choice",
       "default": "off",
       "options": [
@@ -136,7 +136,23 @@
         ],
         [
           "on",
-          "On \u00b7 hold Cancel 4 s: 2WD off / on"
+          "On \u00b7 hold Cancel 4 s"
+        ]
+      ]
+    },
+    {
+      "key": "wheelTarget",
+      "label": "Cancel hold 4 s: controls",
+      "type": "choice",
+      "default": "xdrive",
+      "options": [
+        [
+          "xdrive",
+          "2WD \u00b7 xDrive off / on"
+        ],
+        [
+          "flap",
+          "Exhaust flap \u00b7 OEM / Open / Close"
         ]
       ]
     },

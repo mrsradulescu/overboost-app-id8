@@ -42,6 +42,7 @@ function draw(cv, G, t, v, act) {
     if (v.simulated) cv.text('Test mode is active. Enable the live version in Settings -> Mode.', W / 2, G.pageBottom(cv) - 12, 20, t.warn || '#d29922', { align: 'center', font: 'bold' });
 
     if (page === '2WD') return drawTwoWd(cv, G, t, v.xdrive || {}, act || {}, bottom);
+    if (page === 'Wheel') return drawWheel(cv, G, t, v.wheel || {});
     if (page === 'Sport Modes') return drawSportModes(cv, G, t, v.sport || {}, act || {}, bottom);
     if (page === 'Engine Map') return drawMap(cv, G, t, v.tune || {}, act || {}, bottom);
     if (page === 'Max Cooling') return drawCooling(cv, G, t, v.tune || {}, act || {}, bottom);
@@ -71,6 +72,20 @@ function draw(cv, G, t, v, act) {
     // --- the three mode buttons on the canvas, the selected one red — like the other
     // apps (G.button draws when the app owns the screen; the HMI bar is hidden). ---
     drawButtons(cv, G, t, v, act, bottom);
+    return cv;
+}
+
+/** Cancel hold (cancel_hold.js): the wheel feature's own page, independent of '2WD' (shown whenever the setting isn't Off) -
+ * mode, what it drives (2WD or the exhaust flap), and the Learn feedback. w = hold.view(). */
+function drawWheel(cv, G, t, w) {
+    const top = G.TOP, bot = G.pageBottom(cv), cy = top + (bot - top) / 2;
+    const targetLabel = w.target === 'flap' ? 'Exhaust flap · OEM -> Open -> Close' : '2WD · xDrive off / on';
+    cv.text('Steering wheel · Cancel hold 4 s', W / 2, cy - 150, 30, t.dim, { align: 'center', font: 'bold', spacing: 1 });
+    const modeWord = w.mode === 'learn' ? 'LEARNING' : w.mode === 'on' ? 'ON' : 'OFF';
+    cv.text(modeWord, W / 2, cy - 84, 60, w.mode === 'learn' ? (t.warn || '#d29922') : w.mode === 'on' ? t.text : t.dim, { align: 'center', font: 'bold', spacing: 3 });
+    cv.text('Controls: ' + targetLabel, W / 2, cy - 24, 22, t.dim, { align: 'center', font: 'label' });
+    if (w.text) cv.text(w.text, W / 2, cy + 26, 24, w.mode === 'learn' ? (t.warn || '#d29922') : t.text, { align: 'center', font: 'label' });
+    if (w.bdc || w.did) cv.text('BDC ' + (w.bdc || '?') + ' · DID ' + (w.did || '?') + (w.raw ? ' · ' + w.raw : ''), W / 2, cy + 74, 16, t.dim, { align: 'center', font: 'label' });
     return cv;
 }
 
@@ -245,8 +260,6 @@ function drawTwoWd(cv, G, t, x, act, bottom) {
             + (x.peakRequested != null ? ' · peak requested while moving ' + nm(x.peakRequested) : '')
         : x.supported === true ? 'Front axle torque shows with the engine running' : null;
     if (tq) cv.text(tq, W / 2, ry + 76, 18, x.torque ? t.text : t.dim, { align: 'center', font: 'label' });
-    // the steering-wheel key (cancel_hold.js), when its setting is on
-    if (x.wheel && x.wheel.mode !== 'off') cv.text(x.wheel.text, W / 2, ry + 108, 17, x.wheel.mode === 'learn' ? (t.warn || '#d29922') : t.dim, { align: 'center', font: 'label' });
     noteLine(cv, G, t, x, bottom);
     const offBtn = [x.confirmWhat === 'off' ? 'Confirm 2WD' : '2WD', act.xdriveOff, x.mode === 'RWD' || x.confirmWhat === 'off'];
     // "AWD back on" only on the DSC variants where 2E DB E1 01 was measured to work (xdrive.js ON_INDEX)

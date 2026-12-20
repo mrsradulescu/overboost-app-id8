@@ -93,8 +93,8 @@ mgu.run({
                 const r = xdrive.tick();             // DBE1 read now and then, only on this page
                 if (r) r.then(repaint, (e) => ctx.log.error('xdrive', e));
                 v.xdrive = xdrive.view();
-                v.xdrive.wheel = hold.view();
             }
+            if (page === 'Wheel' && hold) v.wheel = hold.view();
             const tg = target(v);
             angle += (tg - angle) * 0.25;
             if (Math.abs(tg - angle) < 0.003) angle = tg;
